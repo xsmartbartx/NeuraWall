@@ -11,6 +11,7 @@ Plan names and prices mirror neurawall/modules/billing/plans.py; keep them in st
 from __future__ import annotations
 
 import html
+import json
 import re
 from pathlib import Path
 
@@ -139,9 +140,22 @@ def tile(ico: str, title: str, body: str) -> str:
     return f'<div class="tile">{icon(ico)}<h3>{title}</h3><p>{body}</p></div>'
 
 
+# NeuraWall's own nav, under the NEXORA top bar (<nexora-bar>, from the vendored NEXORA chrome in
+# site/nexora-chrome/: a copy of the NEXORA repository's `npm run vendor -w @nexora/chrome` build).
+# `match` marks the link as current on that path and below it.
+SECTIONS = json.dumps(
+    [
+        {"label": "How it works", "href": "/#how"},
+        {"label": "Features", "href": "/#features"},
+        {"label": "Security", "href": "/security/", "match": "/security"},
+        {"label": "Pricing", "href": "/pricing/", "match": "/pricing"},
+        {"label": "Docs", "href": "/docs/", "match": "/docs"},
+    ],
+    separators=(",", ":"),
+)
+
+
 def page(*, title: str, description: str, path: str, current: str, body: str) -> str:
-    def cur(name: str) -> str:
-        return ' aria-current="page"' if name == current else ""
 
     return f"""<!doctype html>
 <html lang="en">
@@ -156,39 +170,27 @@ def page(*, title: str, description: str, path: str, current: str, body: str) ->
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:type" content="website">
+<script src="/nexora-chrome/nexora-theme-system.js"></script>
+<link rel="stylesheet" href="/nexora-chrome/nexora-chrome.css">
 <link rel="stylesheet" href="/site.css">
+<script src="/nexora-chrome/nexora-chrome.js" defer></script>
 <script src="/site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="parent"><div class="wrap">
-  <a class="brand" href="{NEXORA}">NEXORA</a><span class="sep">/</span>
-  <a href="{NEXORA}/products">Products</a><span class="sep">/</span><span>NeuraWall</span>
-  <div class="right"><a href="{VIGILO}">Vigilo</a><a href="{DOCS}">Docs</a><a href="https://status.onenexora.com">Status</a></div>
-</div></div>
-<nav class="main" aria-label="NeuraWall"><div class="wrap">
-  <a class="logo" href="/">{LOGO}NeuraWall</a>
-  <ul>
-    <li><a href="/#how"{cur("how")}>How it works</a></li>
-    <li><a href="/#features">Features</a></li>
-    <li><a href="/security/"{cur("security")}>Security</a></li>
-    <li><a href="/pricing/"{cur("pricing")}>Pricing</a></li>
-    <li><a href="/docs/"{cur("docs")}>Docs</a></li>
-  </ul>
-  <div class="cta"><a class="btn ghost small" href="/app/">Sign in</a><a class="btn primary small" href="/pricing/">Get started</a></div>
-</div></nav>
+<nexora-bar product="NeuraWall" product-href="/" open-label="Open NeuraWall" open-href="/app/" theme-fallback="system"
+  sections='{SECTIONS}'></nexora-bar>
 <main id="main">
 {body}
 </main>
-<footer><div class="wrap">
+<section class="site-footer" aria-label="About NeuraWall"><div class="wrap">
   <div class="cols">
     <div><a class="logo" href="/">{LOGO}NeuraWall</a><p>The AI-assisted firewall that never blocks on its own.<br>A <a href="{NEXORA}">NEXORA</a> product.</p></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/security/">Security</a></li></ul></div>
     <div><h4>Resources</h4><ul><li><a href="/docs/">Documentation</a></li><li><a href="/api/docs">API reference</a></li><li><a href="https://status.onenexora.com">Status</a></li><li><a href="{NEXORA}/changelog">Changelog</a></li><li><a href="{DEMO}">Try the demo</a></li><li><a href="/app/">Open the console</a></li></ul></div>
-    <div><h4>NEXORA</h4><ul><li><a href="{NEXORA}">Platform</a></li><li><a href="{VIGILO}">Vigilo</a></li><li><a href="{NEXORA}/legal/privacy">Privacy</a></li><li><a href="{NEXORA}/legal/terms">Terms</a></li><li><a href="mailto:hello@onenexora.com">Contact</a></li></ul></div>
   </div>
-  <div class="base"><span>© 2026 NEXORA. NeuraWall is proprietary software.</span><span>Prices in USD, billed in the NEXORA console.</span></div>
-</div></footer>
+  <div class="base"><span>NeuraWall is proprietary software.</span><span>Prices in USD, billed in the NEXORA console.</span></div>
+</div></section>
+<nexora-footer theme-fallback="system"></nexora-footer>
 </body>
 </html>
 """

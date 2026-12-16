@@ -11,27 +11,15 @@
 <meta property="og:title" content="Page not found · NeuraWall">
 <meta property="og:description" content="Page not found.">
 <meta property="og:type" content="website">
+<script src="/nexora-chrome/nexora-theme-system.js"></script>
+<link rel="stylesheet" href="/nexora-chrome/nexora-chrome.css">
 <link rel="stylesheet" href="/site.css">
+<script src="/nexora-chrome/nexora-chrome.js" defer></script>
 <script src="/site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<div class="parent"><div class="wrap">
-  <a class="brand" href="https://onenexora.com">NEXORA</a><span class="sep">/</span>
-  <a href="https://onenexora.com/products">Products</a><span class="sep">/</span><span>NeuraWall</span>
-  <div class="right"><a href="https://vigilo.onenexora.com">Vigilo</a><a href="https://docs.onenexora.com">Docs</a><a href="https://status.onenexora.com">Status</a></div>
-</div></div>
-<nav class="main" aria-label="NeuraWall"><div class="wrap">
-  <a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--card)" stroke="var(--line)"/><path d="M6 9h20M6 16h20M6 23h20" stroke="var(--line)" stroke-width="2"/><path d="M11 9v7M21 16v7M16 23v-7" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="var(--accent)"/></svg>NeuraWall</a>
-  <ul>
-    <li><a href="/#how">How it works</a></li>
-    <li><a href="/#features">Features</a></li>
-    <li><a href="/security/">Security</a></li>
-    <li><a href="/pricing/">Pricing</a></li>
-    <li><a href="/docs/">Docs</a></li>
-  </ul>
-  <div class="cta"><a class="btn ghost small" href="/app/">Sign in</a><a class="btn primary small" href="/pricing/">Get started</a></div>
-</div></nav>
+<nexora-bar product="NeuraWall" product-href="/" open-label="Open NeuraWall" open-href="/app/" theme-fallback="system"
+  sections='[{"label":"How it works","href":"/#how"},{"label":"Features","href":"/#features"},{"label":"Security","href":"/security/","match":"/security"},{"label":"Pricing","href":"/pricing/","match":"/pricing"},{"label":"Docs","href":"/docs/","match":"/docs"}]'></nexora-bar>
 <main id="main">
 
 <section class="hero"><div class="wrap">
@@ -42,14 +30,14 @@
 </div></section>
 
 </main>
-<footer><div class="wrap">
+<section class="site-footer" aria-label="About NeuraWall"><div class="wrap">
   <div class="cols">
     <div><a class="logo" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--card)" stroke="var(--line)"/><path d="M6 9h20M6 16h20M6 23h20" stroke="var(--line)" stroke-width="2"/><path d="M11 9v7M21 16v7M16 23v-7" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="var(--accent)"/></svg>NeuraWall</a><p>The AI-assisted firewall that never blocks on its own.<br>A <a href="https://onenexora.com">NEXORA</a> product.</p></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/security/">Security</a></li></ul></div>
     <div><h4>Resources</h4><ul><li><a href="/docs/">Documentation</a></li><li><a href="/api/docs">API reference</a></li><li><a href="https://status.onenexora.com">Status</a></li><li><a href="https://onenexora.com/changelog">Changelog</a></li><li><a href="https://neurawall-demo.onenexora.com/app/">Try the demo</a></li><li><a href="/app/">Open the console</a></li></ul></div>
-    <div><h4>NEXORA</h4><ul><li><a href="https://onenexora.com">Platform</a></li><li><a href="https://vigilo.onenexora.com">Vigilo</a></li><li><a href="https://onenexora.com/legal/privacy">Privacy</a></li><li><a href="https://onenexora.com/legal/terms">Terms</a></li><li><a href="mailto:hello@onenexora.com">Contact</a></li></ul></div>
   </div>
-  <div class="base"><span>© 2026 NEXORA. NeuraWall is proprietary software.</span><span>Prices in USD, billed in the NEXORA console.</span></div>
-</div></footer>
+  <div class="base"><span>NeuraWall is proprietary software.</span><span>Prices in USD, billed in the NEXORA console.</span></div>
+</div></section>
+<nexora-footer theme-fallback="system"></nexora-footer>
 </body>
 </html>
