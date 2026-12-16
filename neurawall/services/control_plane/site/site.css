@@ -163,12 +163,12 @@ table.compare td code { overflow-wrap: anywhere; font-size: 12.5px; }
 .final { text-align: center; }
 .final h2 { margin-left: auto; margin-right: auto; }
 .final .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
-footer.site { background: var(--bg-alt); border-top: 1px solid var(--line); padding: 56px 0 40px; font-size: 14px; color: var(--muted); }
-footer.site .cols { display: grid; grid-template-columns: 1.4fr repeat(2, 1fr); gap: 32px; }
-footer.site h4 { margin: 0 0 12px; color: var(--ink); font-size: 14px; }
-footer.site ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-footer.site a { color: var(--muted); }
-footer.site .base { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.site-footer { background: var(--bg-alt); border-top: 1px solid var(--line); padding: 56px 0 40px; font-size: 14px; color: var(--muted); }
+.site-footer .cols { display: grid; grid-template-columns: 1.4fr repeat(2, 1fr); gap: 32px; }
+.site-footer h4 { margin: 0 0 12px; color: var(--ink); font-size: 14px; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.site-footer a { color: var(--muted); }
+.site-footer .base { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
 /* ---- long text pages ---- */
 .doc { padding: 72px 0 96px; }
@@ -184,7 +184,7 @@ footer.site .base { margin-top: 40px; padding-top: 20px; border-top: 1px solid v
   .grid, .steps { grid-template-columns: 1fr 1fr; }
   .split { grid-template-columns: 1fr; gap: 32px; }
   .split > * { min-width: 0; }
-  footer.site .cols { grid-template-columns: 1fr 1fr; }
+  .site-footer .cols { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 680px) {
   .pipeline { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
@@ -193,6 +193,6 @@ footer.site .base { margin-top: 40px; padding-top: 20px; border-top: 1px solid v
   .plans, .grid, .steps { grid-template-columns: 1fr; }
   section { padding: 64px 0; }
   .hero { padding: 64px 0 48px; }
-  footer.site .cols { grid-template-columns: 1fr; }
+  .site-footer .cols { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

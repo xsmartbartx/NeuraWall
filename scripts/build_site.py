@@ -182,14 +182,14 @@ def page(*, title: str, description: str, path: str, current: str, body: str) ->
 <main id="main">
 {body}
 </main>
-<footer class="site"><div class="wrap">
+<section class="site-footer" aria-label="About NeuraWall"><div class="wrap">
   <div class="cols">
     <div><a class="logo" href="/">{LOGO}NeuraWall</a><p>The AI-assisted firewall that never blocks on its own.<br>A <a href="{NEXORA}">NEXORA</a> product.</p></div>
     <div><h4>Product</h4><ul><li><a href="/#how">How it works</a></li><li><a href="/#features">Features</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/security/">Security</a></li></ul></div>
     <div><h4>Resources</h4><ul><li><a href="/docs/">Documentation</a></li><li><a href="/api/docs">API reference</a></li><li><a href="https://status.onenexora.com">Status</a></li><li><a href="{NEXORA}/changelog">Changelog</a></li><li><a href="{DEMO}">Try the demo</a></li><li><a href="/app/">Open the console</a></li></ul></div>
   </div>
   <div class="base"><span>NeuraWall is proprietary software.</span><span>Prices in USD, billed in the NEXORA console.</span></div>
-</div></footer>
+</div></section>
 <nexora-footer theme-fallback="system"></nexora-footer>
 </body>
 </html>
