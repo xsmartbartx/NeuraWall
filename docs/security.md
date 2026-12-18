@@ -172,7 +172,7 @@ as formulas (hostnames and alert titles come from network traffic an attacker co
 
 `NEURAWALL_AUTH__DEMO_PUBLIC_LOGIN=true` adds a "Try the demo" button that signs a visitor in as a read-only
 viewer for 30 minutes (20 per hour per address). It is for a **separate demo instance** and the server refuses
-to start unless `demo_mode` is on, and refuses if the instance is linked to NEXORA, has Stripe keys or a Claude
+to start unless `demo_mode` is on, and refuses if the instance is linked to NEXORA or has a Claude
 API key. If an administrator changes the demo account's role or deactivates it, the button stops working.
 
 

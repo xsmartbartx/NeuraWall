@@ -13,7 +13,7 @@ export const linkBadge = (state: string) => lookup({ linked: "active", grace: "a
 export const linkLabel = (state: string) =>
   lookup({ linked: "linked", grace: "using last known plan" }, state, "not synced");
 
-export const billingSource = (source: string) => lookup({ stripe: "via Stripe", nexora: "via NEXORA" }, source, "licence");
+export const billingSource = (source: string) => lookup({ nexora: "via NEXORA" }, source, "not linked to NEXORA");
 export const llmAccess = (access: string) =>
   lookup({ included: "Claude AI included, monthly budget", own_key: "Claude AI with your own key" }, access, "Offline AI advisor");
 

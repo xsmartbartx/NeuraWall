@@ -1,14 +1,14 @@
 # Linking NeuraWall to NEXORA
 
-Linked mode is optional and off by default. A standalone installation (a licence plan, or its own
-Stripe subscription) works exactly as before. Linking ties **one installation to one NEXORA
+Plans are bought in the NEXORA Console only ([console.onenexora.com/billing](https://console.onenexora.com/billing)),
+for every NEXORA product. An installation that is not linked runs on Community. Linking ties **one installation to one NEXORA
 organisation**: NeuraWall serves a single organisation per control plane, so two organisations need
 two installations.
 
 | What | Standalone | Linked |
 |---|---|---|
 | Sign-in | Passwords, optional "Sign in with NEXORA" for existing users | Same, plus just-in-time viewers ([Security](security.md#just-in-time-users)) |
-| Plan and limits | Licence (`billing.plan`) or the installation's own Stripe subscription | Pulled from NEXORA. Local checkout and the Stripe webhook are switched off |
+| Plan and limits | Community | Pulled from NEXORA every `nexora.sync_interval_seconds` (default 1 hour) |
 | Usage | Stays on the host | Counts (no addresses or emails) are sent to the NEXORA usage feed |
 
 ## Turning it on
