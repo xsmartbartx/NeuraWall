@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import os
 import secrets
+import warnings
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 import yaml
 from pydantic import (
@@ -95,58 +96,50 @@ class PolicySettings(_Section):
 
 
 class BillingSettings(_Section):
-    #: Plan for installs not billed through Stripe (self-hosted licences, Enterprise
-    #: Dedicated). An active Stripe subscription takes precedence.
-    plan: Literal["community", "pro", "business", "enterprise", "enterprise_dedicated"] = (
-        "community"
+    """Plans are bought in the NEXORA Console only (NEXORA ADR-0021): an installation linked to
+    a NEXORA organisation pulls its plan; an unlinked one runs on Community."""
+
+    #: Settings that sold plans from this installation before billing moved to NEXORA. Still
+    #: accepted so an old environment does not stop the control plane, but ignored.
+    _RETIRED: ClassVar[tuple[str, ...]] = (
+        "plan",
+        "stripe_secret_key",
+        "stripe_webhook_secret",
+        "stripe_portal_configuration_id",
+        "price_pro_month",
+        "price_pro_year",
+        "price_business_month",
+        "price_business_year",
+        "price_enterprise_month",
+        "price_enterprise_year",
     )
-    #: Stripe secret key (`sk_live_…`). Empty = self-serve billing disabled.
-    stripe_secret_key: SecretStr | None = None
-    #: Signing secret of the webhook endpoint `<public_url>/api/v1/billing/webhook`.
-    stripe_webhook_secret: SecretStr | None = None
-    #: Stripe Customer Portal configuration id (optional; Stripe default otherwise).
-    stripe_portal_configuration_id: str | None = None
-    #: Stripe Price ids per plan and interval.
-    price_pro_month: str | None = None
-    price_pro_year: str | None = None
-    price_business_month: str | None = None
-    price_business_year: str | None = None
-    price_enterprise_month: str | None = None
-    price_enterprise_year: str | None = None
+
     #: Claude calls per UTC month included with Business. Over it, the offline advisor answers
     #: until the month ends. Placeholder until the plan limits are decided.
     llm_calls_business: int = Field(3000, ge=0)
     #: Claude calls per UTC month included with Enterprise.
     llm_calls_enterprise: int = Field(15000, ge=0)
 
-    @field_validator("*", mode="before")
+    @model_validator(mode="before")
     @classmethod
-    def _empty_is_unset(cls, v: Any) -> Any:
-        # Compose passes unset variables as "", which must mean "not configured".
-        return None if isinstance(v, str) and not v.strip() else v
-
-    @property
-    def self_serve_enabled(self) -> bool:
-        return self.stripe_secret_key is not None and self.stripe_webhook_secret is not None
+    def _drop_retired(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            retired = [k for k in cls._RETIRED if k in data]
+            if retired:
+                warnings.warn(
+                    "billing settings "
+                    + ", ".join(retired)
+                    + " are ignored: plans are bought in the NEXORA Console",
+                    stacklevel=2,
+                )
+                data = {k: v for k, v in data.items() if k not in cls._RETIRED}
+        return data
 
     def llm_monthly_calls(self, plan: str) -> int | None:
         """The call budget of an `included` plan; None = no budget to enforce."""
         return {"business": self.llm_calls_business, "enterprise": self.llm_calls_enterprise}.get(
             plan
         )
-
-    def price_id(self, plan: str, interval: str) -> str | None:
-        value = getattr(self, f"price_{plan}_{interval}", None)
-        return value or None
-
-    def plan_by_price(self) -> dict[str, str]:
-        out: dict[str, str] = {}
-        for plan in ("pro", "business", "enterprise"):
-            for interval in ("month", "year"):
-                pid = self.price_id(plan, interval)
-                if pid:
-                    out[pid] = plan
-        return out
 
 
 class AuthSettings(_Section):
@@ -303,10 +296,10 @@ class Settings(BaseSettings):
         if self.auth.demo_public_login:
             if not self.demo_mode:
                 raise ValueError("auth.demo_public_login needs demo_mode (synthetic traffic only)")
-            if self.nexora.linked or self.billing.stripe_secret_key is not None:
+            if self.nexora.linked:
                 raise ValueError(
                     "auth.demo_public_login must not run on an installation that is linked to "
-                    "NEXORA or has billing keys: use a separate demo instance"
+                    "NEXORA: use a separate demo instance"
                 )
             if self.anthropic_api_key:
                 raise ValueError("auth.demo_public_login must run with the offline advisor")

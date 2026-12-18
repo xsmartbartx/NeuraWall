@@ -9,6 +9,7 @@ from neurawall.security.integrity import EphemeralSigner, load_public_key
 from neurawall.security.rbac import Role
 from neurawall.services.control_plane import db
 from neurawall.services.control_plane.service import ControlPlane
+from tests.conftest import LINKED_TO_NEXORA, grant_nexora_plan
 
 
 @pytest.fixture
@@ -19,9 +20,10 @@ def cp(tmp_path):
         inference={"baseline_warmup_flows": 50, "isolation_forest_trees": 20},
         auth={"bootstrap_admin_password": "Admin-Password-1!"},
         policy={"rollout_stage_seconds": 0},
-        billing={"plan": "enterprise"},
+        nexora=LINKED_TO_NEXORA,
     )
     plane = ControlPlane(settings, signer=EphemeralSigner(), advisor_backend=None)
+    grant_nexora_plan(plane, "enterprise")
     yield plane
     plane.stop()
 

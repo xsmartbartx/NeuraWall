@@ -84,18 +84,10 @@ Configuration is layered: **defaults → YAML file → environment → runtime o
 
 ## `billing`
 
+Plans are bought in the NEXORA Console and pulled by a linked installation ([nexora.md](nexora.md)); an unlinked one is Community. The old `billing.plan`, `billing.stripe_*` and `billing.price_*` settings are ignored with a warning.
+
 | Key | Environment | Type | Default | Description |
 |---|---|---|---|---|
-| `billing.plan` | `NEURAWALL_BILLING__PLAN` | `community` / `pro` / `business` / `enterprise` / `enterprise_dedicated` | `community` | Plan for installs not billed through Stripe (self-hosted licences, Enterprise Dedicated). An active Stripe subscription takes precedence. |
-| `billing.stripe_secret_key` | `NEURAWALL_BILLING__STRIPE_SECRET_KEY` | SecretStr \| None | — | Stripe secret key (`sk_live_…`). Empty = self-serve billing disabled. |
-| `billing.stripe_webhook_secret` | `NEURAWALL_BILLING__STRIPE_WEBHOOK_SECRET` | SecretStr \| None | — | Signing secret of the webhook endpoint `<public_url>/api/v1/billing/webhook`. |
-| `billing.stripe_portal_configuration_id` | `NEURAWALL_BILLING__STRIPE_PORTAL_CONFIGURATION_ID` | str \| None | — | Stripe Customer Portal configuration id (optional; Stripe default otherwise). |
-| `billing.price_pro_month` | `NEURAWALL_BILLING__PRICE_PRO_MONTH` | str \| None | — | Stripe Price ids per plan and interval. |
-| `billing.price_pro_year` | `NEURAWALL_BILLING__PRICE_PRO_YEAR` | str \| None | — |  |
-| `billing.price_business_month` | `NEURAWALL_BILLING__PRICE_BUSINESS_MONTH` | str \| None | — |  |
-| `billing.price_business_year` | `NEURAWALL_BILLING__PRICE_BUSINESS_YEAR` | str \| None | — |  |
-| `billing.price_enterprise_month` | `NEURAWALL_BILLING__PRICE_ENTERPRISE_MONTH` | str \| None | — |  |
-| `billing.price_enterprise_year` | `NEURAWALL_BILLING__PRICE_ENTERPRISE_YEAR` | str \| None | — |  |
 | `billing.llm_calls_business` | `NEURAWALL_BILLING__LLM_CALLS_BUSINESS` | int | `3000` | Claude calls per UTC month included with Business. Over it, the offline advisor answers until the month ends. Placeholder until the plan limits are decided. |
 | `billing.llm_calls_enterprise` | `NEURAWALL_BILLING__LLM_CALLS_ENTERPRISE` | int | `15000` | Claude calls per UTC month included with Enterprise. |
 

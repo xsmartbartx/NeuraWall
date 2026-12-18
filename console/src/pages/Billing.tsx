@@ -1,26 +1,22 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { billingSource, llmAccess } from "../lib/labels";
-import { useSearchParams } from "react-router-dom";
 import { Badge, Card, ErrorBox, Loading, Meter, PageHead } from "../components/ui";
-import { api } from "../lib/api";
 import { dateTime } from "../lib/format";
-import { useAction, useApi, useAuth, useToast } from "../lib/hooks";
+import { useApi, useAuth } from "../lib/hooks";
 
 interface PlanInfo {
   id: string; name: string; nodes_limit: number | null; retention_days: number | null;
   llm_advisor_allowed: boolean; llm_access: "none" | "own_key" | "included"; support: string; self_serve: boolean;
   price_cents_month: number; price_cents_year: number;
-  purchasable?: { month: boolean; year: boolean };
 }
 
 interface BillingStatus {
   plan: PlanInfo;
-  source: "stripe" | "nexora" | "licence";
+  source: "nexora" | "community";
   linked: boolean;
-  manage_url: string | null;
-  subscription: { status: string; current_period_end: number | null; manageable: boolean } | null;
+  manage_url: string;
+  subscription: { status: string; current_period_end: number | null } | null;
   usage: { nodes: number; retention_days: number; llm_calls: number; llm_budget: number | null };
-  self_serve: boolean;
   plans: PlanInfo[];
 }
 
@@ -29,30 +25,9 @@ const SALES = "mailto:hello@onenexora.com?subject=";
 
 export function Billing() {
   const { can } = useAuth();
-  const toast = useToast();
-  const { run, busy } = useAction();
-  const [params, setParams] = useSearchParams();
   const [interval, setInterval] = useState<"month" | "year">("month");
-  const { data: b, error, reload } = useApi<BillingStatus>("/billing");
+  const { data: b, error } = useApi<BillingStatus>("/billing");
   const admin = can("settings:manage");
-
-  useEffect(() => {
-    if (params.get("checkout") === "success") {
-      toast("Payment received — your plan updates as soon as Stripe confirms it.");
-      setParams({}, { replace: true });
-      const t = window.setTimeout(reload, 4000);
-      return () => window.clearTimeout(t);
-    }
-  }, [params, setParams, toast, reload]);
-
-  const checkout = async (plan: string) => {
-    const r = await run(() => api<{ checkout_url: string }>("/billing/checkout", { method: "POST", json: { plan, interval } }));
-    if (r) window.location.assign(r.checkout_url);
-  };
-  const portal = async () => {
-    const r = await run(() => api<{ portal_url: string }>("/billing/portal", { method: "POST" }));
-    if (r) window.location.assign(r.portal_url);
-  };
 
   if (error) return <ErrorBox error={error} />;
   if (!b) return <Loading />;
@@ -61,7 +36,7 @@ export function Billing() {
 
   return (
     <>
-      <PageHead title="Billing" desc={`Your NeuraWall plan, what it includes and how much of it you use. ${b.linked ? "This installation belongs to a NEXORA organisation, so the plan is managed there." : "Payments are handled by Stripe."}`} />
+      <PageHead title="Billing" desc={`Your NeuraWall plan, what it includes and how much of it you use. Plans for every NEXORA product are bought in the NEXORA Console. ${b.linked ? "This installation belongs to a NEXORA organisation and pulls its plan from there." : "This installation is not linked to a NEXORA organisation, so it runs on Community."}`} />
       <div className="grid halves">
         <Card title={<div className="row"><h2>Current plan</h2><Badge kind="active">{plan.name}</Badge>
           <span className="faint">{billingSource(b.source)}</span></div>}>
@@ -94,27 +69,19 @@ export function Billing() {
               <dt>Renews</dt><dd>{dateTime(b.subscription.current_period_end)}</dd>
             </>}
           </dl>
-          {b.linked && b.manage_url && (
-            <div className="row" style={{ marginTop: 14 }}>
-              <a className="btn" href={b.manage_url} target="_blank" rel="noopener noreferrer">Manage plan in NEXORA</a>
-              <span className="faint">Plan changes, cards and invoices live in your NEXORA organisation.</span>
-            </div>
-          )}
-          {admin && b.subscription?.manageable && !b.linked && (
-            <div className="row" style={{ marginTop: 14 }}>
-              <button disabled={busy} onClick={portal}>Manage subscription</button>
-              <span className="faint">Change plan, update your card, download invoices or cancel.</span>
-            </div>
-          )}
+          <div className="row" style={{ marginTop: 14 }}>
+            <a className="btn" href={b.manage_url} target="_blank" rel="noopener noreferrer">{b.linked ? "Manage plan in NEXORA" : "Buy a plan in NEXORA"}</a>
+            <span className="faint">Plan changes, cards and invoices live in your NEXORA organisation.</span>
+          </div>
         </Card>
         <Card title="How plans work">
           <ul className="list-plain">
             <li>Node limits apply when you enroll a node; existing nodes keep enforcing if you downgrade.</li>
             <li>Flow retention follows your plan (used by the rule simulator and investigations).</li>
-            <li>A failed renewal keeps your plan while Stripe retries the payment.</li>
+            <li>A paid plan needs this installation linked to your NEXORA organisation with an API key that has the <span className="mono">neurawall:link</span> scope (Integrations).</li>
+            <li>A failed renewal keeps your plan while the payment is retried.</li>
             <li>Yearly billing gives two months free.</li>
           </ul>
-          {!b.self_serve && !b.linked && <div className="callout" style={{ marginTop: 12 }}>Self-serve checkout isn't enabled on this installation. Contact <a href={`${SALES}NeuraWall%20licence`}>sales</a> for a licence.</div>}
           {!admin && <div className="callout" style={{ marginTop: 12 }}>Only administrators can change the plan.</div>}
         </Card>
       </div>
@@ -134,11 +101,9 @@ export function Billing() {
           if (p.id === "enterprise_dedicated") price = "$5,000–15,000";
           else if (yearly) price = usd(p.price_cents_year);
           const per = p.id === "enterprise_dedicated" || interval === "month" || !p.price_cents_year ? "/ month" : "/ year";
-          const canBuy = admin && !b.linked && p.purchasable?.[interval] && !current;
           let action: ReactNode = null;
           if (current) action = <span className="faint">Your plan</span>;
-          else if (canBuy) action = <button className="primary" disabled={busy} onClick={() => checkout(p.id)}>Upgrade to {p.name}</button>;
-          else if (b.linked && b.manage_url && p.price_cents_month > 0 && p.self_serve) action = <a className="btn" href={b.manage_url} target="_blank" rel="noopener noreferrer">Change in NEXORA</a>;
+          else if (admin && p.price_cents_month > 0 && p.self_serve) action = <a className="btn" href={b.manage_url} target="_blank" rel="noopener noreferrer">{b.linked ? "Change in NEXORA" : "Buy in NEXORA"}</a>;
           else if (p.price_cents_month > 0) action = <a className="btn" href={SALES + encodeURIComponent("NeuraWall " + p.name)}>Contact sales</a>;
           return (
             <div key={p.id} className="card kpi" style={{ gap: 10, borderColor: current ? "var(--accent)" : undefined }}>

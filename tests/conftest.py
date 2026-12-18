@@ -56,3 +56,27 @@ def classification(flow_id: str, label: ThreatLabel, conf: float = 0.95) -> Clas
 @pytest.fixture
 def flow_factory():
     return make_flow
+
+
+#: A linked installation that never calls NEXORA in tests (events off, no background sync).
+LINKED_TO_NEXORA = {"api_key": "nx_test_key", "events_enabled": False}
+
+
+def grant_nexora_plan(cp, plan: str) -> None:
+    """Store `plan` as NEXORA would after a sync. Plans come only from NEXORA, so a test that
+    needs a paid plan links the installation (`LINKED_TO_NEXORA`) and grants it here."""
+    import time
+
+    from neurawall.services.control_plane import db
+
+    with cp.db.session() as s:
+        s.add(
+            db.Subscription(
+                provider="nexora",
+                provider_subscription_id="nexora:org_test:neurawall",
+                plan_id=plan,
+                status="active",
+                current_period_end=time.time() + 30 * 86400,
+                updated_at=time.time(),
+            )
+        )

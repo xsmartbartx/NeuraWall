@@ -17,6 +17,7 @@ from neurawall.security.integrity import EphemeralSigner
 from neurawall.services.control_plane import db
 from neurawall.services.control_plane.app import create_app
 from neurawall.services.control_plane.service import ControlPlane
+from tests.conftest import LINKED_TO_NEXORA, grant_nexora_plan
 
 ADMIN = ("admin@neurawall.local", "Admin-Password-1!")
 
@@ -53,9 +54,12 @@ def make(tmp_path, plan, backend, **billing):
         data_dir=tmp_path,
         log_json=False,
         auth={"bootstrap_admin_password": ADMIN[1]},
-        billing={"plan": plan, **billing},
+        billing=billing,
+        nexora=LINKED_TO_NEXORA,
     )
     cp = ControlPlane(settings, signer=EphemeralSigner(), advisor_backend=backend)
+    if plan != "community":
+        grant_nexora_plan(cp, plan)
     return cp, TestClient(create_app(settings, control_plane=cp, start_background=False))
 
 
