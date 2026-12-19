@@ -52,6 +52,8 @@ BENIGN_PATHS: list[str] = [
     "/docs/search?q=chmod+permissions",
     "/docs/search?q=curl+examples",
     "/docs/search?q=onload+event",
+    "/docs/search?q=button+onclick%3Dhandler",
+    "/docs/search?q=7%2B7+in+a+template",
     "/docs/search?q=javascript+tutorial",
     # HTML entities and markup-looking values in forms
     "/comment?text=Tom+%26amp%3B+Jerry",

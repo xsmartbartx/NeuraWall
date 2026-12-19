@@ -160,3 +160,23 @@ def test_newlines_in_prose_are_not_commands(path):
 def test_tautology_needs_an_always_true_or_false_comparison(path, flagged):
     labels = {f.label for f in injection.detect(make_flow(http={"path": path}))}
     assert (ThreatLabel.SQL_INJECTION in labels) is flagged
+
+
+@pytest.mark.parametrize(
+    ("path", "label"),
+    [
+        ("/greet?name=%7B%7B7%2B7%7D%7D", ThreatLabel.TEMPLATE_INJECTION),  # literal plus kept
+        ("/greet?name=%257B%257B7%252B7%257D%257D", ThreatLabel.TEMPLATE_INJECTION),
+        ('/s?q="><details open ontoggle=alert(1)>', ThreatLabel.XSS),
+        ("/s?q=<svg/onbegin=alert(1)>", ThreatLabel.XSS),
+        ("/s?q=' onclick=alert(1) x='", ThreatLabel.XSS),
+    ],
+)
+def test_review_regressions_are_detected(path, label):
+    assert label in {f.label for f in injection.detect(make_flow(http={"path": path}))}
+
+
+def test_a_plus_in_the_raw_query_is_still_a_space():
+    from neurawall.modules.l7_classifier.detectors.injection import normalise
+
+    assert normalise("/s?q=union+select") == "/s?q=union select"

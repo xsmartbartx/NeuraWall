@@ -21,7 +21,7 @@ import html
 import re
 import unicodedata
 from typing import Any
-from urllib.parse import unquote_plus
+from urllib.parse import unquote, unquote_plus
 
 from neurawall.core.models import FlowRecord, ThreatLabel
 from neurawall.modules.l7_classifier.detectors.base import Finding, calibrated
@@ -74,7 +74,7 @@ _CMDI = [
     (
         "cmd_newline_exec",
         re.compile(
-            r"\n\s*(?:(?:wget|curl)\s+(?:-\S+\s+)*(?:https?|ftp)://"
+            r"\n[^\S\n]*(?:(?:wget|curl)\s+(?:-\S+\s+)*(?:https?|ftp)://"
             r"|(?:whoami|uname|id)\s*(?:$|[;&|])"
             r"|(?:bash|sh|nc|ncat|python3?|perl|chmod|rm|cat)\s+"
             r"(?:(?:-\w+\s+)*[/.~$]|(?:-\w+\s*)+(?:$|[;&|])))"
@@ -82,7 +82,7 @@ _CMDI = [
         3.5,
     ),
     # /???/c?t: glob characters standing in for a command name right after a separator.
-    ("cmd_glob_exec", re.compile(_SEP + r"\s*/(?:[a-z?*]*/)*[a-z]*[?*][a-z?*]*"), 3.5),
+    ("cmd_glob_exec", re.compile(_SEP + r"[^\S\n]*/(?:[a-z?*]*/)*[a-z]*[?*][a-z?*]*"), 3.5),
     ("cmd_reverse_shell", re.compile(r"(\bnc\b.*-e|/bin/(ba)?sh|/dev/tcp/)"), 3.5),
     ("cmd_sensitive_file", re.compile(r"/etc/(passwd|shadow|hosts)|\bwin\.ini\b"), 2.0),
 ]
@@ -122,11 +122,12 @@ _XSS = [
     ("xss_script_tag", re.compile(r"<\s*script\b"), 3.5),
     ("xss_event_handler", re.compile(r"\bon(error|load|mouseover|focus)\s*="), 2.8),
     # Less common handlers, which need no user action or only a small one. Required to follow
-    # a tag-like delimiter so a query parameter named "onchange" or "ontop" is left alone.
+    # tag or an attribute break-out (a quote), so a query parameter named "onchange" or a
+    # documentation search for "button onclick=handler" is left alone.
     (
         "xss_event_handler_rare",
         re.compile(
-            r"[\s/\"']on(toggle|begin|animationstart|animationend|transitionend|pointerover"
+            r"(?:<[a-z][^<>]*[\s/]|[\"'][\s/]*)on(toggle|begin|animationstart|animationend|transitionend|pointerover"
             r"|pointerenter|mouseenter|focusin|pageshow|hashchange|resize|scroll|wheel|click"
             r"|dblclick|input|keydown|keyup|blur|submit|start|finish)\s*="
         ),
@@ -150,9 +151,12 @@ _GROUPS: list[tuple[ThreatLabel, list[tuple[str, re.Pattern[str], float]], float
 
 
 def _decode(path: str) -> str:
+    # "+" means a space only in the query string as sent; a "+" that appears after a later
+    # percent or entity decoding (%252B, &#43;) is a literal plus, as in {{7+7}}.
     s = path
-    for _ in range(4):
-        decoded = _ENTITY.sub(lambda m: html.unescape(m.group(0)), unquote_plus(s))
+    for i in range(4):
+        unquoted = unquote_plus(s) if i == 0 else unquote(s)
+        decoded = _ENTITY.sub(lambda m: html.unescape(m.group(0)), unquoted)
         if decoded == s:
             break
         s = decoded
