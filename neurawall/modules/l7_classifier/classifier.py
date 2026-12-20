@@ -17,7 +17,7 @@ from neurawall.modules.l7_classifier.detectors import behavioral, dns, injection
 from neurawall.modules.l7_classifier.detectors.base import Finding
 from neurawall.security.ratelimit import TokenBucket
 
-MODEL_VERSION = "tier2-heuristic-1.0"
+MODEL_VERSION = "tier2-heuristic-1.1"
 Detector = Callable[[FlowRecord], list[Finding]]
 
 
