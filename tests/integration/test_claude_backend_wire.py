@@ -74,7 +74,7 @@ def stub(monkeypatch):
 def backend(fallbacks=True):
     return ClaudeBackend(
         api_key="sk-ant-test",
-        model="claude-opus-5",
+        model="claude-sonnet-5-5",
         max_tokens=16000,
         effort="high",
         timeout_seconds=10,
@@ -91,7 +91,7 @@ def test_request_shape_and_structured_parse(stub):
     req = stub.captured[0]
     body, headers = req["body"], {k.lower(): v for k, v in req["headers"].items()}
     assert req["path"].startswith("/v1/messages")
-    assert body["model"] == "claude-opus-5"
+    assert body["model"] == "claude-sonnet-5-5"
     assert body["max_tokens"] == 16000
     assert body["thinking"] == {"type": "adaptive"}
     assert body["output_config"]["effort"] == "high"
@@ -118,7 +118,7 @@ def test_refusal_is_recoverable(stub):
 def test_workspace_header_is_sent_when_configured(stub):
     ClaudeBackend(
         api_key="sk-ant-test",
-        model="claude-opus-5",
+        model="claude-sonnet-5-5",
         max_tokens=1000,
         effort="low",
         timeout_seconds=10,
