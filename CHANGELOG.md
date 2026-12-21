@@ -19,6 +19,9 @@ All notable changes to this project are documented here. The format follows
   It is the existing audited rule update, so it publishes a signed bundle and stays reversible.
 
 ### Changed
+- The Claude advisor uses Claude Sonnet 5.5 by default instead of Claude Opus 5, at 40% of the price per token, and
+  Business includes 1,500 Claude calls a month instead of 3,000 (Enterprise stays at 15,000). An installation that sets
+  `llm.model` or `billing.llm_calls_business` keeps its own value.
 - Web-injection labels (SQL, command and template injection, path traversal, XSS) now raise an alert from a Tier 2
   confidence of 0.5 instead of 0.7, because a single strong payload scores 0.5 to 0.62 (docs/evasion-report.md). Other
   labels keep 0.7; on synthetic benign traffic a global 0.5 would have alerted on 1.3% of flows (DNS DGA). Nothing blocks
