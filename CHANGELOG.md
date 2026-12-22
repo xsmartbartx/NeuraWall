@@ -21,6 +21,7 @@ All notable changes to this project are documented here. The format follows
   It is the existing audited rule update, so it publishes a signed bundle and stays reversible.
 
 ### Changed
+- Enterprise plans no longer list an SLA, because none is published yet. Priority support and onboarding stay.
 - Console: status colours in the light theme are darker, so badges are readable (WCAG AA); links inside text are underlined;
   tables and code blocks scroll from the keyboard; pages no longer scroll sideways on narrow phones.
 - The Claude advisor uses Claude Sonnet 5.5 by default instead of Claude Opus 5, at 40% of the price per token, and
