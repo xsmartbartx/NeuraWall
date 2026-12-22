@@ -48,7 +48,7 @@ export function Rules() {
       )}
       <Card pad={false}>
         <Async error={error} data={data}>{(data) => (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>ID</th><th className="num">Priority</th><th>Name</th><th>Action</th><th>Mode</th><th>Match</th><th className="num">Matches ({days}d)</th><th>Last match</th><th>Enabled</th></tr></thead>
             <tbody>
               {data.map((r) => (
@@ -111,7 +111,7 @@ export function Rules() {
               <button className="danger" disabled={busy} onClick={() => setDeleting(selected)}>Delete</button>
             </div>
           )}
-          <details><summary className="muted">Raw rule JSON</summary><pre className="code" style={{ marginTop: 8 }}>{JSON.stringify(selected, null, 2)}</pre></details>
+          <details><summary className="muted">Raw rule JSON</summary><pre className="code" tabIndex={0} aria-label="Raw rule JSON" style={{ marginTop: 8 }}>{JSON.stringify(selected, null, 2)}</pre></details>
         </Drawer>
       )}
       {deleting && (

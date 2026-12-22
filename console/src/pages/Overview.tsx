@@ -108,7 +108,7 @@ export function Overview() {
           </Card>
           <Card title="Open alerts" actions={<Link to="/alerts">All alerts →</Link>} pad={false}>
             {alerts?.items.length ? (
-              <div className="table-wrap"><table>
+              <div className="table-wrap" tabIndex={0}><table>
                 <thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th className="num">Flows</th><th>Last seen</th></tr></thead>
                 <tbody>
                   {alerts.items.map((a) => (

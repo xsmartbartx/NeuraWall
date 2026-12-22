@@ -37,7 +37,7 @@ export function Alerts() {
         </div>
       }>
         <Async error={error} data={data}>{(data) => !data.items.length ? <Empty>No alerts match.</Empty> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>Severity</th><th>Status</th><th>Alert</th><th>Labels</th><th>Source</th><th className="num">Flows</th><th className="num">Blocked</th><th>Last seen</th></tr></thead>
             <tbody>
               {data.items.map((a) => (
