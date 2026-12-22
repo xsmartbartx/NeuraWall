@@ -49,7 +49,7 @@ export function Settings() {
           <Card title="Bundle signing key">
             <p className="muted" style={{ marginTop: 0 }}>Nodes pin this key at enrollment and reject any bundle not signed by it. Confirm the key id matches what <code>neurawall agent enroll</code> printed.</p>
             {key && <><div className="row"><span className="muted">Key id</span><code style={{ fontSize: 14 }}>{key.key_id}</code></div>
-              <pre className="code" style={{ marginTop: 10 }}>{key.public_key_pem}</pre></>}
+              <pre className="code" tabIndex={0} aria-label="Public key" style={{ marginTop: 10 }}>{key.public_key_pem}</pre></>}
           </Card>
           <Card title="Your account">
             <form className="stack" onSubmit={change}>

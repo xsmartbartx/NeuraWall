@@ -20,7 +20,7 @@ export function Bundles() {
       />
       <Card pad={false}>
         <Async error={error} data={data}>{(data) => (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>Version</th><th>Status</th><th style={{ width: 180 }}>Rollout</th><th className="num">Rules</th><th>Note</th><th>Published</th><th>Signing key</th><th /></tr></thead>
             <tbody>
               {data.map((b) => (

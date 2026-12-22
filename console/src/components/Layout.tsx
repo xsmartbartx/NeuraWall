@@ -3,6 +3,7 @@ import { advisorBadge } from "../lib/labels";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import type { Dashboard } from "../lib/api";
 import { useApi, useAuth, useTheme } from "../lib/hooks";
+import { ProductMenu } from "./ProductMenu";
 
 export function Logo({ size = 26 }: Readonly<{ size?: number }>) {
   return (
@@ -63,19 +64,20 @@ export function Layout() {
       <div className="main">
         <header className="topbar">
           <button className="menu-btn small" onClick={() => setOpen(!open)} aria-label="Menu">☰</button>
-          <span className="muted mono" style={{ fontSize: 12 }}>{loc.pathname}</span>
+          <span className="muted mono wide-only" style={{ fontSize: 12 }}>{loc.pathname}</span>
           <span className="spacer" />
           {dash && (
             <span className="row" style={{ fontSize: 12 }}>
               <span className={`badge dot c-${advisorBadge(dash.advisor_mode)}`}>
                 Tier 3 {dash.advisor_mode}
               </span>
-              <span className="badge dot c-active">bundle v{dash.bundle_version}</span>
+              <span className="badge dot c-active wide-only">bundle v{dash.bundle_version}</span>
               <span className={`badge dot ${dash.nodes.online ? "c-online" : "c-offline"}`}>
                 {dash.nodes.online}/{dash.nodes.total} nodes
               </span>
             </span>
           )}
+          <ProductMenu />
         </header>
         <main className="page"><Outlet /></main>
       </div>

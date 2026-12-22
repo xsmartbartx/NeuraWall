@@ -30,7 +30,7 @@ export function Users() {
       <PageHead title="Users" desc="Role-based access. Approving rule changes is a separate permission from authoring them." actions={<button className="primary" onClick={() => setCreating(true)}>Add user</button>} />
       <Card pad={false}>
         <Async error={error} data={data}>{(data) => (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th /></tr></thead>
             <tbody>
               {data.map((u) => (

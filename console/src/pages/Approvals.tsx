@@ -28,7 +28,7 @@ export function Approvals() {
         <Async error={error} data={data}>{(data) => !data.length ? (
           <Empty>{status === "pending" ? "Nothing awaiting approval." : "No drafts."}</Empty>
         ) : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>Status</th><th>Proposed rule</th><th>Action</th><th>Source</th><th className="num">Confidence</th><th className="num">Blast radius</th><th>Created</th></tr></thead>
             <tbody>
               {data.map((d) => {
