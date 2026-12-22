@@ -275,3 +275,49 @@ def test_a_non_finite_period_end_is_refused(tmp_path, bad):
     with client:
         assert "unreadable" in cp.sync_nexora()["error"]
         assert cp.plan().plan_id.value == "community"
+
+
+def test_flows_are_not_deleted_before_the_plan_is_first_read(linked):
+    cp, _, _, fake = linked
+    old = service_module.time.time() - 20 * 86400  # past Community's 7 days, within Business's 30
+    row = {"node_id": "n", "src_ip": "10.0.0.1", "dst_ip": "10.0.0.2", "dst_port": 80}
+    with cp.db.session() as s:
+        s.add(
+            service_module.db.FlowRow(
+                flow_id="old",
+                ts=old,
+                protocol="tcp",
+                action="allow",
+                flow={},
+                signals={},
+                verdict={},
+                **row,
+            )
+        )
+
+    def kept() -> bool:
+        with cp.db.session() as s:
+            return s.get(service_module.db.FlowRow, "old") is not None
+
+    fake.down = True
+    cp.sync_nexora()
+    cp.run_maintenance()
+    assert kept()
+    fake.down, fake.plan = False, "business"
+    cp.sync_nexora()
+    cp.run_maintenance()
+    assert kept()
+    fake.plan = "community"
+    cp.sync_nexora()
+    cp.run_maintenance()
+    assert not kept()
+
+
+def test_retired_billing_settings_are_ignored_in_any_case(tmp_path):
+    with pytest.warns(UserWarning, match="ignored"):
+        s = load_settings(
+            environment="test",
+            data_dir=tmp_path,
+            billing={"PLAN": "business", "Price_Pro_Month": "x"},
+        )
+    assert not hasattr(s.billing, "plan")

@@ -39,7 +39,7 @@ export function Billing() {
       <PageHead title="Billing" desc={`Your NeuraWall plan, what it includes and how much of it you use. Plans for every NEXORA product are bought in the NEXORA Console. ${b.linked ? "This installation belongs to a NEXORA organisation and pulls its plan from there." : "This installation is not linked to a NEXORA organisation, so it runs on Community."}`} />
       <div className="grid halves">
         <Card title={<div className="row"><h2>Current plan</h2><Badge kind="active">{plan.name}</Badge>
-          <span className="faint">{billingSource(b.source)}</span></div>}>
+          <span className="faint">{billingSource(b.source, b.linked)}</span></div>}>
           <dl className="kv">
             <dt>Enforcement nodes</dt>
             <dd>

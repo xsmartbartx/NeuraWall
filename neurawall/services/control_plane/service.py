@@ -2354,10 +2354,18 @@ class ControlPlane:
         finally:
             self._load_change_windows()
 
+    def _retention_known(self) -> bool:
+        """A linked installation that has never read its plan runs on Community for now, but must
+        not delete history a paid plan would keep: deleted flows cannot be restored."""
+        if self.settings.flow_retention_seconds is not None or not self.linked:
+            return True
+        return bool((self._get_setting(_NEXORA_SYNC_KEY) or {}).get("last_ok"))
+
     def run_maintenance(self) -> None:
         now = time.time()
         with self.db.session() as s:
-            s.execute(delete(db.FlowRow).where(db.FlowRow.ts < now - self.retention_seconds()))
+            if self._retention_known():
+                s.execute(delete(db.FlowRow).where(db.FlowRow.ts < now - self.retention_seconds()))
             s.execute(delete(db.NodeHeartbeat).where(db.NodeHeartbeat.ts < now - 7 * 86400))
             s.execute(delete(db.LlmUsage).where(db.LlmUsage.ts < now - self.LLM_USAGE_KEEP_SECONDS))
             rolling = s.scalars(

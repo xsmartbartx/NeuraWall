@@ -124,7 +124,7 @@ class BillingSettings(_Section):
     @classmethod
     def _drop_retired(cls, data: Any) -> Any:
         if isinstance(data, dict):
-            retired = [k for k in cls._RETIRED if k in data]
+            retired = [k for k in data if str(k).lower() in cls._RETIRED]
             if retired:
                 warnings.warn(
                     "billing settings "
@@ -132,7 +132,7 @@ class BillingSettings(_Section):
                     + " are ignored: plans are bought in the NEXORA Console",
                     stacklevel=2,
                 )
-                data = {k: v for k, v in data.items() if k not in cls._RETIRED}
+                data = {k: v for k, v in data.items() if k not in retired}
         return data
 
     def llm_monthly_calls(self, plan: str) -> int | None:
