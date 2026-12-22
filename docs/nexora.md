@@ -75,6 +75,6 @@ after a timeout sends the same ids.
 | Business, Enterprise | A monthly call budget included (`billing.llm_calls_business`, `billing.llm_calls_enterprise`) | counted per UTC month; over budget the offline advisor answers until the month ends |
 | Enterprise Dedicated | Your own key | counted |
 
-The defaults (3,000 and 15,000 calls a month) are placeholders until the plan limits are decided.
+The defaults (1,500 and 15,000 calls a month) are placeholders until the plan limits are decided.
 `GET /api/v1/llm/usage` and the Billing page show the month's use. Only the call count, kind, model and
 token totals are stored, never the prompt or the answer.

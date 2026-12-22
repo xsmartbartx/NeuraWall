@@ -41,7 +41,7 @@ Configuration is layered: **defaults → YAML file → environment → runtime o
 | Key | Environment | Type | Default | Description |
 |---|---|---|---|---|
 | `llm.provider` | `NEURAWALL_LLM__PROVIDER` | `anthropic` / `offline` | `anthropic` | `offline` always uses the deterministic heuristic advisor (no data leaves the host). |
-| `llm.model` | `NEURAWALL_LLM__MODEL` | str | `claude-opus-5` | Claude model used for triage, rule drafting and narration. |
+| `llm.model` | `NEURAWALL_LLM__MODEL` | str | `claude-sonnet-5-5` | Claude model used for triage, rule drafting and narration. |
 | `llm.api_key` | `NEURAWALL_LLM__API_KEY` | SecretStr \| None | — | Anthropic API key; falls back to `ANTHROPIC_API_KEY`. Without one, Tier 3 runs offline. |
 | `llm.max_tokens` | `NEURAWALL_LLM__MAX_TOKENS` | int | `16000` | Output token ceiling per Tier 3 call. |
 | `llm.effort` | `NEURAWALL_LLM__EFFORT` | `low` / `medium` / `high` / `xhigh` / `max` | `high` | Reasoning effort for Tier 3 calls (cost vs thoroughness). |
@@ -88,7 +88,7 @@ Plans are bought in the NEXORA Console and pulled by a linked installation ([nex
 
 | Key | Environment | Type | Default | Description |
 |---|---|---|---|---|
-| `billing.llm_calls_business` | `NEURAWALL_BILLING__LLM_CALLS_BUSINESS` | int | `3000` | Claude calls per UTC month included with Business. Over it, the offline advisor answers until the month ends. Placeholder until the plan limits are decided. |
+| `billing.llm_calls_business` | `NEURAWALL_BILLING__LLM_CALLS_BUSINESS` | int | `1500` | Claude calls per UTC month included with Business. Over it, the offline advisor answers until the month ends. Placeholder until the plan limits are decided. |
 | `billing.llm_calls_enterprise` | `NEURAWALL_BILLING__LLM_CALLS_ENTERPRISE` | int | `15000` | Claude calls per UTC month included with Enterprise. |
 
 ## `nexora`

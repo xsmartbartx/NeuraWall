@@ -2,7 +2,7 @@
 
 Every value is schema-checked at load and unknown keys are *rejected*, not ignored
 (blueprint §9.3(9)). Environment variables use the ``NEURAWALL_`` prefix and ``__``
-as the nesting delimiter, e.g. ``NEURAWALL_LLM__MODEL=claude-sonnet-5``.
+as the nesting delimiter, e.g. ``NEURAWALL_LLM__MODEL=claude-opus-5-5``.
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ class LlmSettings(_Section):
     #: `offline` always uses the deterministic heuristic advisor (no data leaves the host).
     provider: Literal["anthropic", "offline"] = "anthropic"
     #: Claude model used for triage, rule drafting and narration.
-    model: str = "claude-opus-5"
+    model: str = "claude-sonnet-5-5"
     #: Anthropic API key; falls back to `ANTHROPIC_API_KEY`. Without one, Tier 3 runs offline.
     api_key: SecretStr | None = None
     #: Output token ceiling per Tier 3 call.
@@ -116,7 +116,7 @@ class BillingSettings(_Section):
 
     #: Claude calls per UTC month included with Business. Over it, the offline advisor answers
     #: until the month ends. Placeholder until the plan limits are decided.
-    llm_calls_business: int = Field(3000, ge=0)
+    llm_calls_business: int = Field(1500, ge=0)
     #: Claude calls per UTC month included with Enterprise.
     llm_calls_enterprise: int = Field(15000, ge=0)
 

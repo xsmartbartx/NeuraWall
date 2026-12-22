@@ -31,7 +31,7 @@ From `feedback.md`: "too complicated or expensive to run" came up in 4 of 8 comm
 - Against the free and low-priced options above, $149 for five nodes is a business-grade price. That fits "teams with a security budget"; it does not fit "small teams who can't afford an appliance". The two angles in `fixes.md` pull in different directions. Decide who the first customer is before changing numbers.
 - Community (free, one node, offline advisor) is the right on-ramp for the "look before you trust" angle.
 - Pro "billed separately" is now true by mechanism (own key). The pricing page should say "bring your own Anthropic key" instead.
-- The Business and Enterprise call budgets (3,000 and 15,000 a month in the code) are placeholders. Do not publish a number until you have seen real Claude costs per call.
+- The Business and Enterprise call budgets (1,500 and 15,000 a month in the code) are placeholders. Do not publish a number until you have seen real Claude costs per call.
 
 ## Before changing the site (NEXORA repo)
 

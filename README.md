@@ -46,7 +46,7 @@ Enforcement nodes run the agent next to a flow sensor ([Zeek](https://zeek.org) 
 and enforce through **nftables** on Linux, or in **dry-run** mode to evaluate without touching
 the host.
 
-To enable Claude-powered Tier 3, set `ANTHROPIC_API_KEY`. The default model is `claude-opus-5`
+To enable Claude-powered Tier 3, set `ANTHROPIC_API_KEY`. The default model is `claude-sonnet-5-5`
 with adaptive thinking, structured outputs and server-side refusal fallbacks. Calls are
 budgeted per hour. Flow content is passed as delimited untrusted data, and every drafted rule
 is schema-validated, forced to alert-only and simulated before a human sees it.
