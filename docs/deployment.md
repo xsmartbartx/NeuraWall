@@ -123,7 +123,7 @@ batches directly to `/api/v1/agent/flows` with a node API key.
 ## Public demo instance
 
 A "Try the demo" guest login for prospects must run on its **own** instance with synthetic traffic.
-The server refuses to start one that is linked to NEXORA, has Stripe keys or has a Claude key
+The server refuses to start one that is linked to NEXORA or has a Claude key
 (`auth.demo_public_login` needs `demo_mode` and the offline advisor), so a guest can never see real data.
 
 On the NEXORA host the demo is the `demo` profile in `deploy/compose/nexora-host.yml`:

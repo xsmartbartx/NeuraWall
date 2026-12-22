@@ -85,7 +85,6 @@ def test_it_is_rate_limited_per_address(tmp_path):
     [
         ({}, "demo_mode"),
         ({"demo_mode": True, "nexora": {"api_key": "nx_live_x"}}, "linked"),
-        ({"demo_mode": True, "billing": {"stripe_secret_key": "sk_test_x"}}, "billing keys"),
         ({"demo_mode": True, "llm": {"api_key": "sk-ant-x"}}, "offline advisor"),
     ],
 )

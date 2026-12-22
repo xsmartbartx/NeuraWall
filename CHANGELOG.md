@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Billing moved to NEXORA Core: plans for every NEXORA product are bought in the NEXORA Console only.
+  A linked installation pulls its plan as before; an unlinked one runs on Community. The Billing page
+  links to the Console.
+
+### Removed
+- NeuraWall's own Stripe checkout, Customer Portal and webhook (`POST /billing/checkout`, `/billing/portal`,
+  `/billing/webhook`) and the `billing.plan`, `billing.stripe_*` and `billing.price_*` settings, which are
+  now ignored with a warning. A leftover local Stripe subscription no longer grants a plan.
+
 ### Added
 - Console: a menu in the top bar for moving to the other NEXORA products, the NEXORA Console and your account. It only
   appears where signing in with NEXORA is switched on.

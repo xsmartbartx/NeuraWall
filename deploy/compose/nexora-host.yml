@@ -52,16 +52,6 @@ services:
       NEURAWALL_NEXORA__CONSOLE_URL: ${NEURAWALL_NEXORA__CONSOLE_URL:-}
       NEURAWALL_POLICY__REQUIRE_FOUR_EYES: ${NEURAWALL_REQUIRE_FOUR_EYES:-false}
       NEURAWALL_DEMO_MODE: ${NEURAWALL_DEMO_MODE:-false}
-      NEURAWALL_BILLING__PLAN: ${NEURAWALL_BILLING__PLAN:-community}
-      NEURAWALL_BILLING__STRIPE_SECRET_KEY: ${NEURAWALL_BILLING__STRIPE_SECRET_KEY:-}
-      NEURAWALL_BILLING__STRIPE_WEBHOOK_SECRET: ${NEURAWALL_BILLING__STRIPE_WEBHOOK_SECRET:-}
-      NEURAWALL_BILLING__STRIPE_PORTAL_CONFIGURATION_ID: ${NEURAWALL_BILLING__STRIPE_PORTAL_CONFIGURATION_ID:-}
-      NEURAWALL_BILLING__PRICE_PRO_MONTH: ${NEURAWALL_BILLING__PRICE_PRO_MONTH:-}
-      NEURAWALL_BILLING__PRICE_PRO_YEAR: ${NEURAWALL_BILLING__PRICE_PRO_YEAR:-}
-      NEURAWALL_BILLING__PRICE_BUSINESS_MONTH: ${NEURAWALL_BILLING__PRICE_BUSINESS_MONTH:-}
-      NEURAWALL_BILLING__PRICE_BUSINESS_YEAR: ${NEURAWALL_BILLING__PRICE_BUSINESS_YEAR:-}
-      NEURAWALL_BILLING__PRICE_ENTERPRISE_MONTH: ${NEURAWALL_BILLING__PRICE_ENTERPRISE_MONTH:-}
-      NEURAWALL_BILLING__PRICE_ENTERPRISE_YEAR: ${NEURAWALL_BILLING__PRICE_ENTERPRISE_YEAR:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_WORKSPACE_ID: ${ANTHROPIC_WORKSPACE_ID:-}
       NEURAWALL_LLM__MAX_CALLS_PER_HOUR: ${NEURAWALL_LLM__MAX_CALLS_PER_HOUR:-120}
@@ -110,8 +100,8 @@ services:
       disable: true             # the image's check probes the control plane's :8080
 
   # --- Public demo (profile "demo"): a SEPARATE instance with synthetic traffic and a read-only
-  # guest login ("Try the demo"). It has its own data volume, no Postgres, no NEXORA link, no
-  # Stripe keys and no Claude key: the server refuses to start a public demo with any of those.
+  # guest login ("Try the demo"). It has its own data volume, no Postgres, no NEXORA link and no
+  # Claude key: the server refuses to start a public demo with either of those.
   #   deploy.sh neurawall demo
   # The edge Caddy proxies the demo hostname -> neurawall-demo-1:8080 (see the NEXORA edge Caddyfile).
   demo:

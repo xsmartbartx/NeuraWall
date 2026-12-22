@@ -50,17 +50,7 @@ from neurawall.core.models import (
 from neurawall.core.telemetry import REGISTRY
 from neurawall.modules.anomaly_engine import AnomalyEngine
 from neurawall.modules.anomaly_engine.engine import Suppression
-from neurawall.modules.billing import (
-    PLANS,
-    NotOurEvent,
-    Plan,
-    StripeClient,
-    check_nodes,
-    entitlements,
-    interpret_event,
-    parse_event,
-    verify_signature,
-)
+from neurawall.modules.billing import PLANS, Plan, check_nodes, entitlements
 from neurawall.modules.flow_collector.generator import TrafficGenerator
 from neurawall.modules.l7_classifier import L7Classifier, needs_tier3
 from neurawall.modules.llm_advisor import CallRecord, ClaudeBackend, LlmAdvisor
@@ -1417,7 +1407,7 @@ class ControlPlane:
 
     # ------------------------------------------------------------------ billing
 
-    #: Keep paid access briefly past period end while Stripe finishes a renewal.
+    #: Keep paid access briefly past period end while a renewal is confirmed.
     BILLING_GRACE_SECONDS = 3 * 86400
 
     @property
@@ -1428,13 +1418,11 @@ class ControlPlane:
 
     def active_subscription(self) -> db.Subscription | None:
         cutoff = time.time() - self.BILLING_GRACE_SECONDS
-        # Linked: only what NEXORA says counts. Standalone: only local Stripe subscriptions.
-        # Never both, so a stale row from the other source cannot decide the plan.
-        source = (
-            db.Subscription.provider == "nexora"
-            if self.linked
-            else db.Subscription.provider != "nexora"
-        )
+        # Plans are bought in the NEXORA Console only: what NEXORA says counts, and only while
+        # the installation is linked. An unlinked installation is on Community.
+        if not self.linked:
+            return None
+        source = db.Subscription.provider == "nexora"
         with self.db.session() as s:
             sub = s.scalars(
                 select(db.Subscription)
@@ -1452,11 +1440,11 @@ class ControlPlane:
             return sub
 
     def plan(self) -> Plan:
-        """Active Stripe subscription first, else the configured licence plan.
+        """The plan NEXORA last gave a linked installation, else Community.
 
         Fails closed: anything unrecognised resolves to Community."""
         sub = self.active_subscription()
-        return entitlements(sub.plan_id if sub else self.settings.billing.plan)
+        return entitlements(sub.plan_id if sub else "community")
 
     def retention_seconds(self) -> int:
         if self.settings.flow_retention_seconds is not None:
@@ -1474,19 +1462,17 @@ class ControlPlane:
                 )
                 or 0
             )
-        cfg = self.settings.billing
         cfg_n = self.settings.nexora
         return {
             "plan": _plan_dict(plan),
-            "source": sub.provider if sub else "licence",
+            "source": "nexora" if sub else "community",
             "linked": self.linked,
-            "manage_url": f"{cfg_n.console_url}/billing" if self.linked else None,
+            "manage_url": f"{cfg_n.console_url}/billing",
             "subscription": None
             if sub is None
             else {
                 "status": sub.status,
                 "current_period_end": sub.current_period_end,
-                "manageable": bool(sub.provider_customer_id),
             },
             "usage": {
                 "nodes": nodes,
@@ -1494,21 +1480,7 @@ class ControlPlane:
                 "llm_calls": self.llm_calls_this_period(),
                 "llm_budget": self.llm_budget(),
             },
-            "self_serve": cfg.self_serve_enabled and not self.linked,
-            "plans": [
-                _plan_dict(p)
-                | {
-                    "purchasable": {
-                        i: bool(
-                            cfg.self_serve_enabled
-                            and not self.linked
-                            and cfg.price_id(p.plan_id.value, i)
-                        )
-                        for i in ("month", "year")
-                    }
-                }
-                for p in PLANS.values()
-            ],
+            "plans": [_plan_dict(p) for p in PLANS.values()],
         }
 
     # ------------------------------------------------------------------ Claude usage
@@ -2023,10 +1995,6 @@ class ControlPlane:
     def linked(self) -> bool:
         return self.settings.nexora.linked
 
-    def _not_linked(self) -> None:
-        if self.linked:
-            raise PolicyViolation("billing for this installation is managed in NEXORA")
-
     def _nexora_client(self) -> NexoraClient:
         cfg = self.settings.nexora
         if cfg.api_key is None:
@@ -2131,90 +2099,6 @@ class ControlPlane:
             except Exception:
                 log.exception("NEXORA sync pass failed")
             wait = interval + random.uniform(0, 300)  # noqa: S311
-
-    def _stripe(self) -> StripeClient:
-        cfg = self.settings.billing
-        if not cfg.self_serve_enabled or cfg.stripe_secret_key is None:
-            raise PolicyViolation("self-serve billing is not enabled on this installation")
-        return StripeClient(
-            cfg.stripe_secret_key.get_secret_value(),
-            portal_configuration_id=cfg.stripe_portal_configuration_id,
-        )
-
-    def start_checkout(self, actor: str, *, plan_id: str, interval: str) -> str:
-        self._not_linked()
-        price = self.settings.billing.price_id(plan_id, interval)
-        plan = entitlements(plan_id)
-        if plan.plan_id.value != plan_id or not plan.self_serve or not price:
-            raise PolicyViolation(f"plan {plan_id!r} ({interval}) is not available for checkout")
-        base = f"{self.settings.public_url.rstrip('/')}/app/billing"
-        url = self._stripe().create_checkout(
-            price_id=price,
-            installation_id=self.installation_id,
-            customer_email=actor,
-            success_url=f"{base}?checkout=success",
-            cancel_url=base,
-            plan_id=plan_id,
-        )
-        self.audit(
-            actor, "billing.checkout_started", "billing", {"plan": plan_id, "interval": interval}
-        )
-        return url
-
-    def start_portal(self, actor: str) -> str:
-        self._not_linked()
-        sub = self.active_subscription()
-        if sub is None or not sub.provider_customer_id:
-            raise NotFound("no Stripe subscription to manage")
-        url = self._stripe().create_portal(
-            customer_id=sub.provider_customer_id,
-            return_url=f"{self.settings.public_url.rstrip('/')}/billing",
-        )
-        self.audit(actor, "billing.portal_opened", "billing")
-        return url
-
-    def apply_stripe_webhook(self, raw_body: bytes, signature: str) -> str:
-        """Returns "applied" or "ignored"; raises PolicyViolation on a bad signature."""
-        if self.linked:
-            return "ignored"  # NEXORA owns the subscription; a local one must not compete
-        cfg = self.settings.billing
-        secret = cfg.stripe_webhook_secret.get_secret_value() if cfg.stripe_webhook_secret else ""
-        if not secret:
-            return "ignored"
-        if not verify_signature(raw_body, signature, secret):
-            raise PolicyViolation("invalid Stripe webhook signature")
-        try:
-            event = interpret_event(
-                parse_event(raw_body),
-                installation_id=self.installation_id,
-                plan_by_price=cfg.plan_by_price(),
-            )
-        except NotOurEvent:
-            return "ignored"
-        period_end = event.period_end.timestamp() if event.period_end else None
-        with self.db.session() as s:
-            sub = s.scalars(
-                select(db.Subscription).where(
-                    db.Subscription.provider_subscription_id == event.subscription_id
-                )
-            ).first()
-            if sub is None:
-                sub = db.Subscription(provider_subscription_id=event.subscription_id)
-                s.add(sub)
-            before = (sub.plan_id, sub.status)
-            sub.plan_id = event.plan_id
-            sub.status = event.status
-            sub.current_period_end = period_end
-            sub.provider_customer_id = event.customer_id or sub.provider_customer_id
-            sub.updated_at = time.time()
-        if before != (event.plan_id, event.status):
-            self.audit(
-                "stripe",
-                "billing.subscription_updated",
-                f"subscription:{event.subscription_id}",
-                {"plan": event.plan_id, "status": event.status, "event": event.event_type},
-            )
-        return "applied"
 
     # ------------------------------------------------------------------ dashboard
 
@@ -2470,10 +2354,18 @@ class ControlPlane:
         finally:
             self._load_change_windows()
 
+    def _retention_known(self) -> bool:
+        """A linked installation that has never read its plan runs on Community for now, but must
+        not delete history a paid plan would keep: deleted flows cannot be restored."""
+        if self.settings.flow_retention_seconds is not None or not self.linked:
+            return True
+        return bool((self._get_setting(_NEXORA_SYNC_KEY) or {}).get("last_ok"))
+
     def run_maintenance(self) -> None:
         now = time.time()
         with self.db.session() as s:
-            s.execute(delete(db.FlowRow).where(db.FlowRow.ts < now - self.retention_seconds()))
+            if self._retention_known():
+                s.execute(delete(db.FlowRow).where(db.FlowRow.ts < now - self.retention_seconds()))
             s.execute(delete(db.NodeHeartbeat).where(db.NodeHeartbeat.ts < now - 7 * 86400))
             s.execute(delete(db.LlmUsage).where(db.LlmUsage.ts < now - self.LLM_USAGE_KEEP_SECONDS))
             rolling = s.scalars(

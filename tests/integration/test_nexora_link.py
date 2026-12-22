@@ -116,8 +116,6 @@ def test_a_sync_applies_the_plan_and_calls_nexora_with_the_key(linked):
     assert billing["source"] == "nexora"
     assert billing["linked"] is True
     assert billing["manage_url"] == "https://console.onenexora.com/billing"
-    assert billing["self_serve"] is False
-    assert all(not any(p["purchasable"].values()) for p in billing["plans"])
     actions = [e["action"] for e in c.get("/api/v1/audit", headers=h).json()["items"]]
     assert "billing.nexora_plan_changed" in actions
 
@@ -127,17 +125,6 @@ def test_the_api_key_is_never_returned(linked):
     c.post("/api/v1/nexora/sync", headers=h)
     for path in ("/api/v1/nexora/status", "/api/v1/billing", "/api/v1/system"):
         assert KEY not in c.get(path, headers=h).text
-
-
-def test_local_checkout_and_portal_are_refused_when_linked(linked):
-    _, c, h, _ = linked
-    for path, body in (
-        ("/api/v1/billing/checkout", {"plan": "pro", "interval": "month"}),
-        ("/api/v1/billing/portal", None),
-    ):
-        r = c.post(path, headers=h, json=body)
-        assert r.status_code == 403
-        assert "managed in NEXORA" in r.text
 
 
 def test_a_local_stripe_row_cannot_compete_with_nexora(linked):
@@ -265,11 +252,6 @@ def test_only_admins_see_the_link(linked):
     assert c.post("/api/v1/nexora/sync", headers=vh).status_code == 403
 
 
-def test_the_stripe_webhook_is_ignored_when_linked(linked):
-    cp, _, _, _ = linked
-    assert cp.apply_stripe_webhook(b"{}", "t=1,v1=00") == "ignored"
-
-
 @pytest.mark.parametrize("url", ["http://api.onenexora.com", "ftp://x", "api.onenexora.com"])
 def test_nexora_urls_must_be_https(tmp_path, url):
     with pytest.raises(Exception, match="https"):
@@ -293,3 +275,49 @@ def test_a_non_finite_period_end_is_refused(tmp_path, bad):
     with client:
         assert "unreadable" in cp.sync_nexora()["error"]
         assert cp.plan().plan_id.value == "community"
+
+
+def test_flows_are_not_deleted_before_the_plan_is_first_read(linked):
+    cp, _, _, fake = linked
+    old = service_module.time.time() - 20 * 86400  # past Community's 7 days, within Business's 30
+    row = {"node_id": "n", "src_ip": "10.0.0.1", "dst_ip": "10.0.0.2", "dst_port": 80}
+    with cp.db.session() as s:
+        s.add(
+            service_module.db.FlowRow(
+                flow_id="old",
+                ts=old,
+                protocol="tcp",
+                action="allow",
+                flow={},
+                signals={},
+                verdict={},
+                **row,
+            )
+        )
+
+    def kept() -> bool:
+        with cp.db.session() as s:
+            return s.get(service_module.db.FlowRow, "old") is not None
+
+    fake.down = True
+    cp.sync_nexora()
+    cp.run_maintenance()
+    assert kept()
+    fake.down, fake.plan = False, "business"
+    cp.sync_nexora()
+    cp.run_maintenance()
+    assert kept()
+    fake.plan = "community"
+    cp.sync_nexora()
+    cp.run_maintenance()
+    assert not kept()
+
+
+def test_retired_billing_settings_are_ignored_in_any_case(tmp_path):
+    with pytest.warns(UserWarning, match="ignored"):
+        s = load_settings(
+            environment="test",
+            data_dir=tmp_path,
+            billing={"PLAN": "business", "Price_Pro_Month": "x"},
+        )
+    assert not hasattr(s.billing, "plan")
