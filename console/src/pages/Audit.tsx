@@ -36,7 +36,7 @@ export function Audit() {
         </select>
       }>
         <Async error={error} data={data}>{(data) => (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th className="num">#</th><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th><th>Hash</th></tr></thead>
             <tbody>
               {data.items.map((a) => (

@@ -54,7 +54,7 @@ export function ChangeWindows() {
       <Async error={error} data={data}>{(rows) => rows.length === 0 ? (
         <div className="empty">{showPast ? "No change windows yet." : "No active or scheduled change windows."}</div>
       ) : (
-        <div className="table-wrap"><table>
+        <div className="table-wrap" tabIndex={0}><table>
           <thead><tr><th>Status</th><th>Networks</th><th>From</th><th>Until</th><th>Reason</th><th>By</th><th /></tr></thead>
           <tbody>
             {rows.map((w) => (

@@ -17,7 +17,7 @@ export function FlowTable({ items, compact, onSelect, selected }: Readonly<{
 }>) {
   if (!items.length) return <Empty>No flows match.</Empty>;
   return (
-    <div className="table-wrap"><table>
+    <div className="table-wrap" tabIndex={0}><table>
       <thead><tr>
         <th>Time</th><th>Verdict</th><th>Source</th><th>Destination</th>{!compact && <th>Host</th>}
         <th>Labels</th><th className="num">Anomaly</th>{!compact && <th className="num">Bytes</th>}<th>Rule</th>

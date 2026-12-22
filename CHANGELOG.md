@@ -17,6 +17,8 @@ All notable changes to this project are documented here. The format follows
   now ignored with a warning. A leftover local Stripe subscription no longer grants a plan.
 
 ### Added
+- Console: a menu in the top bar for moving to the other NEXORA products, the NEXORA Console and your account. It only
+  appears where signing in with NEXORA is switched on.
 - Change windows: schedule a planned change (deployment, backup, migration) for up to 24 hours
   on specific hosts or networks (no broader than /16 or /48), and Tier 1 anomaly scores for them
   are damped so it does not page anyone; labels and rules still apply. Persisted, audited,
@@ -29,6 +31,8 @@ All notable changes to this project are documented here. The format follows
   It is the existing audited rule update, so it publishes a signed bundle and stays reversible.
 
 ### Changed
+- Console: status colours in the light theme are darker, so badges are readable (WCAG AA); links inside text are underlined;
+  tables and code blocks scroll from the keyboard; pages no longer scroll sideways on narrow phones.
 - The Claude advisor uses Claude Sonnet 5.5 by default instead of Claude Opus 5, at 40% of the price per token, and
   Business includes 1,500 Claude calls a month instead of 3,000 (Enterprise stays at 15,000). An installation that sets
   `llm.model` or `billing.llm_calls_business` keeps its own value.

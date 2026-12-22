@@ -53,7 +53,7 @@ export function Integrations() {
         <Async error={error} data={channels}>{(channels) => channels.length === 0 ? (
           <Empty>No webhooks yet. Add one to send new alerts and pending approvals as signed JSON to Slack, Teams or any receiver that accepts a webhook.</Empty>
         ) : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>Name</th><th>Sends to</th><th>When</th><th>Last delivery</th><th>State</th><th></th></tr></thead>
             <tbody>
               {channels.map((c) => (
@@ -82,7 +82,7 @@ export function Integrations() {
       </Card>
       <Card pad={false} title="Recent deliveries">
         <Async error={null} data={deliveries}>{(deliveries) => deliveries.length === 0 ? <Empty>Nothing has been sent yet.</Empty> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>When</th><th>Webhook</th><th>Event</th><th>Result</th><th className="num">Tries</th></tr></thead>
             <tbody>
               {deliveries.slice(0, 50).map((d) => (

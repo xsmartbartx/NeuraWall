@@ -34,7 +34,7 @@ export function Fleet() {
         <Async error={error} data={data}>{(data) => !data.length ? (
           <Empty>No nodes enrolled yet. Enroll a node to start enforcing policy at the edge.</Empty>
         ) : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap" tabIndex={0}><table>
             <thead><tr><th>Node</th><th>Status</th><th>Bundle</th><th>Datapath</th><th className="num">Flows sent</th><th className="num">Active blocks</th><th>Last seen</th><th>Agent</th><th /></tr></thead>
             <tbody>
               {data.map((n) => (
@@ -57,7 +57,7 @@ export function Fleet() {
       {token && install && (
         <Modal title="Enroll a node" onClose={() => setToken(null)} footer={<button className="primary" onClick={() => { setToken(null); reload(); }}>Done</button>}>
           <p style={{ margin: 0 }}>This single-use token expires in {Math.round(token.expires_in / 60)} minutes. Run on the node:</p>
-          <pre className="code">{install}</pre>
+          <pre className="code" tabIndex={0} aria-label="Install command">{install}</pre>
           <div className="row"><Copy text={install} /><span className="faint">Token shown once. It is stored only as a hash.</span></div>
           <div className="callout">Use <code>backend: nftables</code> in agent.yaml to enforce on Linux (needs CAP_NET_ADMIN), or <code>dry-run</code> to evaluate without touching the host. See <code>docs/deployment.md</code>.</div>
         </Modal>
